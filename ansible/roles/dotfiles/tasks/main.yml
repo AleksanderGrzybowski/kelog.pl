@@ -8,7 +8,12 @@
   - dircolors
   - gitconfig
   - zshrc
-  - tmux.conf
+
+- name: Template tmux config
+  template:
+    src: "{{ role_path }}/templates/tmux.conf"
+    dest: /home/kelog/.tmux.conf
+    mode: '0644'
 
 - name: Create folder for shell helpers
   file:

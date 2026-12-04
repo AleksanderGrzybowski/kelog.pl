@@ -38,6 +38,12 @@
     path: /tmp/nvim-linux64.tar.gz
     state: absent
 
+- name: Install lazygit
+  apt:
+    name: lazygit
+    state: present
+    update_cache: yes
+
 - name: Create ~/.config/nvim directory for kelog user
   file:
     path: /home/kelog/.config/nvim

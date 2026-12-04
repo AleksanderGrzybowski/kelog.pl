@@ -4,7 +4,7 @@ set -e
 TIMESTAMP=$(date '+%Y-%m-%d_%Hh%Mm%Ss')
 BASEFOLDER="backup-${TIMESTAMP}"
 ARCHIVE="backup-${TIMESTAMP}.tar.xz"
-EXTERNAL="/media/kelog/SAMSUNG-EXT4/kelog-backups"
+EXTERNAL="/run/media/kelog/SAMSUNG-EXT4/kelog-backups"
 S3_TARGET="s3://kelog-backups/"
 
 if [[ ! -d "${EXTERNAL}" ]]; then

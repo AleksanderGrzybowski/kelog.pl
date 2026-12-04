@@ -24,6 +24,8 @@
     tags: [grafana]
   - role: omp
     tags: [omp]
+  - role: fail2ban
+    tags: [fail2ban]
 
 - hosts: localhost
   become: yes

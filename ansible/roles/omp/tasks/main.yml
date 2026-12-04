@@ -1,0 +1,10 @@
+---
+- name: Install omp coding agent
+  shell: set -o pipefail && curl -fsSL https://omp.sh/install | sh -s -- --binary
+  args:
+    executable: /bin/bash
+    creates: /home/kelog/.local/bin/omp
+  become: yes
+  become_user: kelog
+  environment:
+    HOME: /home/kelog

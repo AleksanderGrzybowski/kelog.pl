@@ -22,6 +22,8 @@
     tags: [prometheus]
   - role: grafana
     tags: [grafana]
+  - role: omp
+    tags: [omp]
 
 - hosts: localhost
   become: yes

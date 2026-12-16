@@ -1,0 +1,70 @@
+---
+- name: Generate sshfs key pair on the control node
+  command: ssh-keygen -t ed25519 -N '' -C sshfs -f {{ sshfs_key_path }}
+  args:
+    creates: "{{ sshfs_key_path }}"
+  delegate_to: localhost
+
+- name: Protect sshfs private key
+  file:
+    path: "{{ sshfs_key_path }}"
+    owner: root
+    group: root
+    mode: '0600'
+  delegate_to: localhost
+
+- name: Configure sshfs server
+  when: inventory_hostname == sshfs_server
+  block:
+  - name: Create shared directory
+    file:
+      path: "{{ sshfs_mount_path }}"
+      state: directory
+      owner: kelog
+      group: kelog
+      mode: '0775'
+
+  - name: Authorize sshfs key for kelog
+    authorized_key:
+      user: kelog
+      key: "{{ lookup('file', sshfs_key_path ~ '.pub') }}"
+      key_options: 'command="internal-sftp",restrict'
+      state: present
+
+- name: Configure sshfs client
+  when: inventory_hostname == sshfs_client
+  block:
+  - name: Install sshfs
+    apt:
+      name: sshfs
+      state: present
+
+  - name: Allow other users to access FUSE mounts
+    lineinfile:
+      path: /etc/fuse.conf
+      regexp: '^#?user_allow_other$'
+      line: user_allow_other
+      create: yes
+      mode: '0644'
+
+  - name: Create mount point
+    file:
+      path: "{{ sshfs_mount_path }}"
+      state: directory
+      owner: kelog
+      group: kelog
+      mode: '0755'
+
+  - name: Read kelog account
+    getent:
+      database: passwd
+      key: kelog
+
+  - name: Mount OVH shared directory over SSH
+    mount:
+      path: "{{ sshfs_mount_path }}"
+      src: "{{ sshfs_user }}@{{ sshfs_server }}:{{ sshfs_mount_path }}"
+      fstype: fuse.sshfs
+      opts: "defaults,_netdev,x-systemd.automount,allow_other,default_permissions,reconnect,ConnectTimeout=10,uid={{ ansible_facts['getent_passwd']['kelog'][1] }},gid={{ ansible_facts['getent_passwd']['kelog'][2] }},IdentityFile={{ sshfs_key_path }},IdentitiesOnly=yes,BatchMode=yes,UserKnownHostsFile={{ sshfs_known_hosts }},StrictHostKeyChecking=accept-new"
+      state: mounted
+    notify: reload systemd daemon

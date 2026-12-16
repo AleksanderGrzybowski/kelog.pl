@@ -26,9 +26,13 @@
     tags: [omp]
   - role: fail2ban
     tags: [fail2ban]
+  - role: sshfs
+    tags: [sshfs]
 
 - hosts: localhost
   become: yes
   roles:
   - role: laptop
     tags: [laptop]
+  - role: sshfs
+    tags: [sshfs]

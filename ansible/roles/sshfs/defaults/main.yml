@@ -1,0 +1,7 @@
+---
+sshfs_server: kelog.pl
+sshfs_client: localhost
+sshfs_user: kelog
+sshfs_key_path: /opt/sshfs_id_rsa
+sshfs_known_hosts: /opt/sshfs_known_hosts
+sshfs_mount_path: /mnt/ovh-shared

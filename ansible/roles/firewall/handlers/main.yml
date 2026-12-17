@@ -1,0 +1,8 @@
+---
+- name: reload nftables
+  systemd:
+    name: nftables
+    state: reloaded
+
+- name: reload sysctl
+  command: sysctl -p /etc/sysctl.d/99-disable-ipv6.conf

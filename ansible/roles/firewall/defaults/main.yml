@@ -1,0 +1,7 @@
+---
+firewall_public_interface: "{{ ansible_facts['default_ipv4']['interface'] }}"
+firewall_public_tcp_ports:
+- 80
+- 443
+firewall_trusted_interfaces:
+- tailscale0

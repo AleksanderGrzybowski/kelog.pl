@@ -16,6 +16,8 @@
 - hosts: kelog.pl
   become: yes
   roles:
+  - role: firewall
+    tags: [firewall]
   - role: nginx
     tags: [nginx]
   - role: prometheus

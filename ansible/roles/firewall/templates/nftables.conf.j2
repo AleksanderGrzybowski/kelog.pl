@@ -1,0 +1,29 @@
+#!/usr/sbin/nft -f
+
+# Replace only our own table. Docker and Kubernetes use iptables-nft rules
+# stored in other tables, which must survive a reload.
+table inet filter {
+}
+delete table inet filter
+
+table inet filter {
+  chain input {
+    type filter hook input priority filter; policy drop;
+
+    iifname "lo" accept
+    ct state established,related accept
+    ct state invalid drop
+
+{% for interface in firewall_trusted_interfaces %}
+    iifname "{{ interface }}" accept
+{% endfor %}
+
+    iifname "{{ firewall_public_interface }}" tcp dport { {{ firewall_public_tcp_ports | join(', ') }} } accept
+
+    meta l4proto { icmp, ipv6-icmp } accept
+  }
+
+  chain output {
+    type filter hook output priority filter; policy accept;
+  }
+}
